@@ -1,0 +1,61 @@
+<?php 
+class database{
+	var $host = "localhost";
+	var $username = "absensi_smpm";
+	var $password = "Db25GsHPgJ9CRmhFLcA4";
+	var $database = "absensi_smpm";
+	var $koneksi;
+	
+	function __construct(){
+		$this->koneksi = mysqli_connect($this->host, $this->username, $this->password,$this->database);
+	}
+	function menu($lembaga, $guru)
+	{
+		$query = mysqli_query($this->koneksi,"SELECT DISTINCT u.id_menu, icon, nama_utama, link FROM menuutama AS u JOIN menu_subdetail AS s on s.id_menu=u.id_menu WHERE id_lembaga='$lembaga' and id_guru='$guru'");
+		while($row = mysqli_fetch_array($query)){
+			$data[]=$row;
+		}
+		return @$data;
+	}
+	function menusub($menu, $lembaga, $guru)
+	{
+		$query = mysqli_query($this->koneksi,"SELECT DISTINCT icon, nama_submenu, link, id_sub FROM menu_sub AS m JOIN menu_subdetail AS d ON m.id_submenu=d.id_sub WHERE d.id_menu='$menu' and id_lembaga='$lembaga' and id_guru='$guru'");
+		while($row = mysqli_fetch_array($query)){
+			$data[]=$row;
+		}
+		return @$data;
+	}
+	function menujml($menu, $lembaga, $guru)
+	{
+		$query = mysqli_query($this->koneksi,"SELECT COUNT(id_sub) AS jml FROM menu_subdetail WHERE id_menu='$menu'and id_lembaga='$lembaga' and id_guru='$guru'");
+		$row = mysqli_fetch_array($query);		
+		return @$row;
+	}
+	function hakx($url)
+	{
+		$query = mysqli_query($this->koneksi,"SELECT d.id_menu FROM menu_subdetail AS d JOIN menuutama AS m ON m.id_menu=d.id_menu WHERE link='$url'");
+		$row = mysqli_fetch_array($query);		
+		return @$row;
+	}
+	function haky($url)
+	{
+		$query = mysqli_query($this->koneksi,"SELECT d.id_sub, d.id_menu FROM menu_subdetail AS d JOIN menu_sub AS s ON d.id_sub=s.id_submenu WHERE link='$url' or link1='$url' or link2='$url' or link3='$url' or link4='$url' or link5='$url' or link6='$url' or link7='$url' or link8='$url'");
+		$row = mysqli_fetch_array($query);		
+		return @$row;
+	}
+	function kelas($guru)
+	{
+		$query = mysqli_query($this->koneksi,"SELECT DISTINCT j.id_mapel, j.id_kelas, nama_kelas, nama_mapel FROM jadwal AS j JOIN kelas AS k ON k.id_kelas=j.id_kelas JOIN mapel AS m ON j.id_mapel=m.id_mapel WHERE id_guru='$guru' and done=0");
+		while($row = mysqli_fetch_array($query)){
+			$data[]=$row;
+		}
+		return @$data;
+	}		
+	function jumjam($kelas, $mapel, $guru)
+	{	
+		$query = mysqli_query($this->koneksi,"SELECT COUNT(id_jam) AS jml FROM jadwal WHERE id_kelas='$kelas' and id_mapel='$mapel' and id_guru='$guru'");
+		$row = mysqli_fetch_array($query);		
+		return @$row;
+	}	
+}
+?>
